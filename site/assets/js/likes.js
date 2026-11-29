@@ -1,5 +1,6 @@
 // 作品カードの「いいね」ボタン。
-// main.js がカードを並べ終えたら（works:rendered イベント）、いいねの数を /api/likes から読んでボタンを出す。
+// トップページでは main.js がカードを並べ終えたら（works:rendered イベント）、作品ページでは読み込み時に、
+// いいねの数を /api/likes から読んでボタンを出す。
 // 数を読めないとき（API が動いていない環境など）は、ボタンを出さないままにする。
 // どの作品にいいねしたかは、このブラウザの localStorage にだけ覚えておく（サーバーには送らない）。
 
@@ -97,5 +98,10 @@
     }
   }
 
-  document.addEventListener('works:rendered', setUp, { once: true });
+  // 作品ページのように、ボタンが最初から HTML にあるときはすぐに始める
+  if (document.querySelector('.like-button[data-work-id]')) {
+    setUp();
+  } else {
+    document.addEventListener('works:rendered', setUp, { once: true });
+  }
 })();

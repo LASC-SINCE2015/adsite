@@ -694,3 +694,210 @@ main,
   color: var(--color-muted);
   font-size: 0.875rem;
 }
+
+/* ---------- 作品カードから紹介ページへのリンク ---------- */
+.work-title-link {
+  text-decoration: none;
+}
+
+.work-title-link:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.work-detail-link {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.work-detail-link:hover {
+  color: var(--color-accent);
+}
+
+/* ---------- 作品ごとの紹介ページ（works/<id>.html） ---------- */
+.work-page {
+  padding-block: 24px clamp(40px, 8vw, 72px);
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.breadcrumb li + li::before {
+  margin-right: 8px;
+  content: "›";
+}
+
+.breadcrumb a {
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-accent);
+}
+
+.work-hero {
+  display: grid;
+  gap: 28px;
+  margin-top: 24px;
+}
+
+@media (min-width: 768px) {
+  .work-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+  }
+}
+
+.work-hero .work-thumbnail {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+}
+
+.work-hero-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.work-kind {
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.work-hero-body h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.875rem, 5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.work-lead {
+  color: var(--color-muted);
+}
+
+.tag-list a {
+  text-decoration: none;
+}
+
+.tag-list a:hover {
+  color: var(--color-accent);
+}
+
+.work-hero-body .work-actions {
+  margin-top: 6px;
+}
+
+.work-detail > section {
+  max-width: 44em;
+  margin-top: 48px;
+}
+
+.work-detail > section h2 {
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-line);
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.work-detail > section p + p {
+  margin-top: 12px;
+}
+
+.work-detail > section ul,
+.work-detail > section ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+.work-detail > section ul {
+  list-style: disc;
+}
+
+.work-detail > section ol {
+  list-style: decimal;
+}
+
+.work-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 48px;
+}
+
+.work-action.is-large {
+  padding: 12px 40px;
+  font-size: 1.0625rem;
+}
+
+.other-works {
+  margin-top: 64px;
+}
+
+.other-works-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 20px;
+}
+
+.other-work {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+
+.other-work:hover {
+  border-color: var(--color-accent);
+}
+
+.other-work-thumbnail {
+  display: block;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 8px;
+  background: var(--color-thumbnail);
+}
+
+.other-work-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  object-fit: contain;
+}
+
+.other-work-kind {
+  padding-inline: 16px;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.other-work-title {
+  padding: 0 16px 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
