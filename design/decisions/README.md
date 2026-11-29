@@ -17,3 +17,4 @@
 | [0003](0003_cloudflare_web_analytics.md) | アクセス解析は Cloudflare Web Analytics を使い、Pages のダッシュボードで有効にする | 採用 |
 | [0004](0004_likes_pages_functions_d1.md) | いいねボタンの数は Cloudflare Pages Functions と D1 で保存する | 採用 |
 | [0005](0005_static_work_pages.md) | 作品の紹介ページは works.json から手元のスクリプトで HTML を作り、コミットする | 採用 |
+| [0006](0006_repos_api.md) | 公開リポジトリの一覧は Cloudflare Pages Functions の API で返す | 採用 |
