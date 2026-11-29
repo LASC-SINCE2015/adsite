@@ -1,15 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- このファイルは tools/build_work_pages.mjs が作っています。ページを足したら STATIC_PAGES を直して実行してください。 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://lasc-atelier.pages.dev/</loc>
-    <lastmod>2026-11-15</lastmod>
   </url>
   <url>
     <loc>https://lasc-atelier.pages.dev/about</loc>
-    <lastmod>2026-11-15</lastmod>
   </url>
   <url>
     <loc>https://lasc-atelier.pages.dev/privacy</loc>
-    <lastmod>2026-11-15</lastmod>
+  </url>
+  <url>
+    <loc>https://lasc-atelier.pages.dev/works/observer</loc>
+  </url>
+  <url>
+    <loc>https://lasc-atelier.pages.dev/works/mogmog-kirakira-factory</loc>
+  </url>
+  <url>
+    <loc>https://lasc-atelier.pages.dev/works/ottotto</loc>
+  </url>
+  <url>
+    <loc>https://lasc-atelier.pages.dev/works/ouchi-stock</loc>
   </url>
 </urlset>
