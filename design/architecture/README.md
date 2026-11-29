@@ -21,7 +21,9 @@ adsite/
    ├─ privacy.html      … プライバシーポリシー（取得する情報・Cookie・広告配信）
    ├─ 404.html          … ページが見つからないときのページ（ミニゲーム付き）
    ├─ robots.txt        … 検索エンジン向けの案内（サイトマップの場所）
-   ├─ sitemap.xml       … 検索エンジンに知らせるページの一覧
+   ├─ sitemap.xml       … 検索エンジンに知らせるページの一覧（tools/build_work_pages.mjs で作る）
+   ├─ works/
+   │  └─ <作品の id>.html … 作品ごとの紹介ページ（tools/build_work_pages.mjs で作る。直接編集しない）
    ├─ _headers          … Cloudflare Pages の応答ヘッダーの設定（プレビュー URL を検索結果に出さない）
    ├─ data/
    │  └─ works.json     … 作品の一覧（カードの元データ）
@@ -34,7 +36,8 @@ adsite/
       │  ├─ hero-particles.js  … 見出しの粒子演出
       │  └─ game-404.js        … 404 ページのミニゲーム
       └─ images/
-         ├─ ogp.png     … SNS で共有されたときの画像（1200×630。tools/make_ogp_image.ps1 で作る）
+         ├─ ogp.png     … SNS で共有されたときの画像（1200×630。tools/make_ogp_images.mjs で作る）
+         ├─ ogp/        … 作品ごとの共有画像（<作品の id>.png。tools/make_ogp_images.mjs で作る）
          └─ works/      … 作品のサムネイル画像（<作品の id>.png など）
 ```
 
@@ -46,13 +49,16 @@ adsite/
 ## 検索・SNS 向けの設定
 
 - 各ページの `<head>` に `canonical`（正式な URL）・OGP（`og:*`）・`twitter:card`（`summary_large_image`）を書く。URL は拡張子なし（`/about` など。Cloudflare Pages が `.html` なしの URL に転送するため）。
-- 共有時の画像は `assets/images/ogp.png` を全ページで使う。`og:image` は `https://` からの絶対 URL で書く。
-- ページを追加・削除したら、`sitemap.xml` も直す。
+- 共有時の画像は、作品ページでは `assets/images/ogp/<作品の id>.png`、それ以外のページでは `assets/images/ogp.png` を使う。`og:image` は `https://` からの絶対 URL で書く。
+- 作品ページには、構造化データ（JSON-LD。ゲームは `VideoGame`、アプリは `WebApplication`、ほかにパンくずリストの `BreadcrumbList`）を入れる。
+- `sitemap.xml` は tools/build_work_pages.mjs が作る。作品以外のページを追加・削除したら、スクリプトの `STATIC_PAGES` を直して実行する。
 - プレビュー URL（`<ブランチ名>.<プロジェクト名>.pages.dev` など）は、`_headers` で `X-Robots-Tag: noindex` を付けて検索結果に出さない。
 
 ## 作品データ（site/data/works.json）
 
-作品を追加するときは、このファイルに 1 件足し、サムネイルを `site/assets/images/works/` に置く。
+作品を追加するときは、このファイルに 1 件足し、サムネイルを `site/assets/images/works/` に置く。そのあと `node tools/make_ogp_images.mjs` と `node tools/build_work_pages.mjs` を実行し、共有用の画像・紹介ページ・サイトマップを作り直す（[tools/README.md](../../tools/README.md)）。
+
+トップページのカードは JS で描き、作品名と「くわしく見る」から紹介ページ（`/works/<id>`）へリンクする。紹介ページは、検索エンジンや SNS が JS を動かさなくても読めるよう、完成した HTML として書き出す（[ADR 0005](../decisions/0005_static_work_pages.md)）。
 
 | 項目 | 型 | 内容 |
 |---|---|---|
@@ -69,5 +75,10 @@ adsite/
 | `status` | `"in-development"`（省略可） | 制作途中だが遊べる・使える状態で公開している作品に書く。カードに「制作中」の目印を付ける。リンクは通常どおり出し、公開日の順に並べる |
 | `notice` | 文字列（省略可） | カードの概要の下に枠付きで出す注意書き（例: 制作中のため今後大きく変わること） |
 | `releaseNote` | 文字列（省略可） | 制作中の作品の公開時期の目安（例: `2027年春 公開予定`）。「制作中・〇〇」と表示する |
+| `catch` | 文字列（省略可） | 共有用の画像に出す短いキャッチコピー（40 字くらいまで）。省略すると `summary` の最初の 1 文を使う |
+| `description` | 文字列の配列（省略可） | 紹介ページの「どんなゲーム？／どんなアプリ？」の本文。1 要素が 1 段落。省略すると `summary` を使う |
+| `features` | 文字列の配列（省略可） | 紹介ページの「見どころ（ゲーム）／できること（アプリ）」の箇条書き |
+| `howTo` | 文字列の配列（省略可） | 紹介ページの「遊び方／使い方」の手順 |
+| `platform` | 文字列（省略可） | 紹介ページの「対応環境」（例: `スマホ・PC の Web ブラウザ（インストール不要・無料）`） |
 
 制作中の作品を公開するときは、`status`・`releaseNote` を消し、`url` と `publishedAt` を書く。

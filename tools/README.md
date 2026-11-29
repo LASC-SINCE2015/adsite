@@ -35,15 +35,37 @@ node tools/fetch_analytics.mjs --out <保存先フォルダ> --from 2026-11-01 -
 
 保存される内容: 合計（ページビュー・訪問数）と、ページ・参照元・国・端末・ブラウザ・OS ごとの内訳（各上位 100 件）。ボットは除く。
 
-## SNS 共有用の画像（OGP 画像）を作る
+## 作品を追加・変更したとき
 
-[make_ogp_image.ps1](make_ogp_image.ps1) が `site/assets/images/ogp.png`（1200×630）を作る。Windows の標準機能（System.Drawing）と游明朝・游ゴシックで描くので、追加のインストールは不要。文言や配色を変えたら作り直す。
+作品の紹介ページと共有用の画像は、`site/data/works.json` から作ってコミットする（[ADR 0005](../design/decisions/0005_static_work_pages.md)）。works.json を直したら、次の 2 つを順に実行する。
 
 ```bash
-powershell -NoProfile -File tools/make_ogp_image.ps1
+node tools/make_ogp_images.mjs
 ```
 
-X などは画像をしばらく覚えているので、作り直しても反映に時間がかかることがある。
+```bash
+node tools/build_work_pages.mjs
+```
+
+### make_ogp_images.mjs（共有用の画像）
+
+SNS で共有されたときに出す画像（1200×630）を作る。
+
+- サイト共通: `site/assets/images/ogp.png`
+- 作品ごと: `site/assets/images/ogp/<作品の id>.png`（サムネイル・作品名・キャッチコピー・タグ）
+
+画像の元になる HTML を一時フォルダに書き、Microsoft Edge（なければ Google Chrome）のヘッドレスモードで画像に書き出す。Windows には Edge が最初から入っているので、追加のインストールは不要。ブラウザが見つからないときは、環境変数 `BROWSER_PATH` にパスを入れる。
+
+- 作品名は「！」の後ろと「（」の前でだけ改行し、収まる大きさに自動で調整する。
+- キャッチコピーは works.json の `catch`、なければ `summary` の最初の 1 文を使う。
+- X などは画像をしばらく覚えているので、作り直しても反映に時間がかかることがある。
+
+### build_work_pages.mjs（紹介ページとサイトマップ）
+
+- `site/works/<作品の id>.html` を作品ごとに作る。works.json から消えた作品のページは消す。
+- `site/sitemap.xml` を作る（トップ・サイトについて・プライバシーポリシーと、作品ページ）。ページを足したら、スクリプトの `STATIC_PAGES` を直す。
+- 作品ごとの共有画像があれば `og:image` に使い、なければサイト共通の画像を使う。そのため、画像を作ってからこのスクリプトを実行する。
+- できたファイルは直接編集しない（次に実行したときに上書きされる）。
 
 ## 公開
 

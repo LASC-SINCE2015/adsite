@@ -115,8 +115,13 @@ function createWorkCard(work, index) {
   const body = document.createElement('div');
   body.className = 'work-body';
 
+  // 作品名は、作品ごとの紹介ページ（works/<id>.html。tools/build_work_pages.mjs で作る）へのリンクにする
   const title = document.createElement('h3');
-  title.textContent = work.title;
+  const titleLink = document.createElement('a');
+  titleLink.className = 'work-title-link';
+  titleLink.href = `works/${work.id}`;
+  titleLink.textContent = work.title;
+  title.append(titleLink);
 
   const summary = document.createElement('p');
   summary.className = 'work-summary';
@@ -139,7 +144,12 @@ function createWorkCard(work, index) {
   } else {
     actions.append(...createWorkLinks(work));
   }
-  actions.append(createLikeButton(work));
+  const detail = document.createElement('a');
+  detail.className = 'work-detail-link';
+  detail.href = `works/${work.id}`;
+  detail.textContent = 'くわしく見る';
+  detail.setAttribute('aria-label', `${work.title}をくわしく見る`);
+  actions.append(detail, createLikeButton(work));
 
   body.append(title, summary);
   // 制作中であることなど、遊ぶ前に知っておいてほしい注意書き
