@@ -14,7 +14,8 @@ adsite/
 ├─ tools/               … 開発用スクリプト
 ├─ functions/           … サーバー側の処理（Cloudflare Pages Functions。公開はされず、API として動く）
 │  └─ api/
-│     └─ likes.js       … いいねの数を読み書きする API（/api/likes）
+│     ├─ likes.js       … いいねの数を読み書きする API（/api/likes）
+│     └─ repos.js       … 公開リポジトリの一覧を返す API（/api/repos。ADR 0006）
 └─ site/                … 公開するサイト本体（このフォルダの中身がそのまま配信される）
    ├─ index.html        … トップページ（プロフィール・作品カード一覧）
    ├─ about.html        … サイトについて（運営者・広告掲載の表記・免責事項・お問い合わせ）
