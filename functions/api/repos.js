@@ -3,8 +3,10 @@
 //   GET /api/repos … { fetchedAt, repos: [{ name, description, pushedAt, defaultBranch, archived, fork }] }
 //
 // GitHub の一覧 API を直接呼べない環境から、公開リポジトリの増減を確認するための取得口。
-// 返すのは、GitHub でだれでも見られる情報だけ。認証情報は使わないので、非公開のリポジトリは含まれない。
-// 認証なしの GitHub API には回数の上限があるため、取得できた一覧は 1 時間使い回す。
+// 返すのは、GitHub でだれでも見られる情報だけ。非公開のリポジトリは含めない。
+// Pages のシークレット GITHUB_TOKEN（公開リポジトリの読み取りだけの鍵）があれば、それを付けて問い合わせる。
+// 鍵がないと、Cloudflare の共通の送信元ごとの回数の上限に当たって断られることがある（ADR 0006）。
+// 取得できた一覧は 1 時間使い回す。
 
 const OWNER = 'LASC-SINCE2015';
 const PER_PAGE = 100;
@@ -22,17 +24,24 @@ function json(body, status, cacheControl) {
   });
 }
 
-async function fetchRepos() {
+async function fetchRepos(token) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    // GitHub API は User-Agent がないリクエストを断る
+    'User-Agent': 'lasc-atelier-site',
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
   const repos = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
     const res = await fetch(
       `https://api.github.com/users/${OWNER}/repos?type=owner&per_page=${PER_PAGE}&page=${page}`,
-      // GitHub API は User-Agent がないリクエストを断る
-      { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'lasc-atelier-site' } },
+      { headers },
     );
     if (!res.ok) {
       const error = new Error('GitHub から一覧を取得できませんでした');
       error.githubStatus = res.status;
+      // 断られた理由を見分けるため、回数の上限の残りを返す（鍵の値は返さない）
+      error.rateLimitRemaining = res.headers.get('x-ratelimit-remaining');
       throw error;
     }
     const items = await res.json();
@@ -54,7 +63,7 @@ async function fetchRepos() {
   throw new Error('リポジトリが多すぎて、一覧を取りきれませんでした');
 }
 
-export async function onRequestGet({ request, waitUntil }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   // 問い合わせの文字列が違っても、同じキャッシュを使う
   const cacheKey = new Request(new URL('/api/repos', request.url));
   const cache = globalThis.caches?.default;
@@ -63,9 +72,18 @@ export async function onRequestGet({ request, waitUntil }) {
 
   let repos;
   try {
-    repos = await fetchRepos();
+    repos = await fetchRepos(env?.GITHUB_TOKEN);
   } catch (error) {
-    return json({ error: error.message, githubStatus: error.githubStatus ?? null }, 502, 'no-store');
+    return json(
+      {
+        error: error.message,
+        githubStatus: error.githubStatus ?? null,
+        rateLimitRemaining: error.rateLimitRemaining ?? null,
+        authenticated: Boolean(env?.GITHUB_TOKEN),
+      },
+      502,
+      'no-store',
+    );
   }
 
   const response = json(
